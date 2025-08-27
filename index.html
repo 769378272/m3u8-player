@@ -33,11 +33,15 @@
   <h2>M3U8 在线播放器</h2>
   <input type="text" id="m3u8Url" placeholder="输入 m3u8 链接">
   <button onclick="playM3u8()">播放</button>
-  <video id="video" controls></video>
+  <video id="video" controls autoplay></video>
 
   <script>
-    function playM3u8() {
-      const url = document.getElementById('m3u8Url').value.trim();
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    function playM3u8(url) {
       const video = document.getElementById('video');
       if (!url) return alert("请输入 m3u8 链接");
 
@@ -52,6 +56,20 @@
         video.addEventListener('loadedmetadata', () => video.play());
       } else {
         alert("该浏览器不支持 HLS 播放");
+      }
+    }
+
+    // 页面加载时，检查是否有 url 参数
+    window.onload = () => {
+      let url = getQueryParam("url");
+      if (url) {
+        try {
+          url = decodeURIComponent(url); // 自动解码
+        } catch (e) {
+          console.warn("URL 解码失败:", e);
+        }
+        document.getElementById("m3u8Url").value = url;
+        playM3u8(url);
       }
     }
   </script>
