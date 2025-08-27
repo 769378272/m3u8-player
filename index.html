@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M3U8 在线播放器</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    body {
+      display:flex; flex-direction:column; align-items:center;
+      background:#111; color:#fff; font-family:sans-serif;
+      min-height:100vh; margin:0; padding:20px;
+    }
+    h2 { margin: 10px 0; }
+    video {
+      width:80%; max-width:800px; margin-top:20px;
+      background:#000; border-radius:8px;
+    }
+    input {
+      width:80%; max-width:800px; padding:10px;
+      margin-top:20px; border-radius:5px; border:none;
+      font-size:16px;
+    }
+    button {
+      margin-top:10px; padding:10px 20px;
+      border:none; border-radius:5px; cursor:pointer;
+      font-size:16px; background:#00b894; color:#fff;
+    }
+    button:hover { background:#019875; }
+  </style>
+</head>
+<body>
+  <h2>M3U8 在线播放器</h2>
+  <input type="text" id="m3u8Url" placeholder="输入 m3u8 链接">
+  <button onclick="playM3u8()">播放</button>
+  <video id="video" controls></video>
+
+  <script>
+    function playM3u8() {
+      const url = document.getElementById('m3u8Url').value.trim();
+      const video = document.getElementById('video');
+      if (!url) return alert("请输入 m3u8 链接");
+
+      if (Hls.isSupported()) {
+        const hls = new Hls();
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        // Safari 原生支持
+        video.src = url;
+        video.addEventListener('loadedmetadata', () => video.play());
+      } else {
+        alert("该浏览器不支持 HLS 播放");
+      }
+    }
+  </script>
+</body>
+</html>
